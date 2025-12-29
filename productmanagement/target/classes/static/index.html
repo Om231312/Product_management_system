@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🛒 Product Management System</h1>
+
+    <!-- ADD PRODUCT FORM -->
+    <div class="card">
+        <h2>Add Product</h2>
+
+        <form id="productForm">
+            <input type="text" id="name" placeholder="Product Name" required>
+            <input type="number" id="price" placeholder="Product Price" required>
+
+            <button type="submit">Save Product</button>
+        </form>
+    </div>
+
+    <!-- PRODUCT TABLE -->
+    <div class="card">
+        <h2>Product List</h2>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Price (₹)</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="productTable">
+            <!-- Data loads here -->
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "http://localhost:8089/products";
+
+    // Load products on page load
+    window.onload = loadProducts;
+
+    // GET ALL PRODUCTS
+    function loadProducts() {
+        fetch(API_URL)
+            .then(res => res.json())
+            .then(products => {
+                const table = document.getElementById("productTable");
+                table.innerHTML = "";
+
+                products.forEach(p => {
+                    table.innerHTML += `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td>${p.name}</td>
+                        <td>${p.price}</td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button>
+                        </td>
+                    </tr>`;
+                });
+            });
+    }
+
+    // ADD PRODUCT
+    document.getElementById("productForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const product = {
+            name: document.getElementById("name").value,
+            price: document.getElementById("price").value
+        };
+
+        fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(product)
+        })
+        .then(() => {
+            this.reset();
+            loadProducts();
+        });
+    });
+
+    // DELETE PRODUCT
+    function deleteProduct(id) {
+        fetch(`${API_URL}/${id}`, {
+            method: "DELETE"
+        }).then(() => loadProducts());
+    }
+</script>
+
+</body>
+</html>
